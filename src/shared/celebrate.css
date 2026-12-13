@@ -1,0 +1,32 @@
+/* Arcade color is reserved for the correct state; the exercise stays uncluttered. */
+.average-arena .hero{padding-top:1rem}
+.average-arena .panel{border:2px solid #c9d7ed;background:#fff}
+.average-arena h1{color:#192d64}
+.average-arena .kicker,.average-arena .difficulty{background:#eaf0ff;color:#203e86}
+.average-arena .primary{background:#273e96;border-color:#273e96}
+.average-arena .primary:hover{background:#1c307b;border-color:#1c307b}
+.average-arena .practice-body .field{max-width:100%}
+.average-arena .field input{border-color:#667db1}
+
+.average-victory{isolation:isolate;overflow:hidden;position:relative;display:grid;justify-items:center;
+  padding:.8rem .55rem .65rem;border:2px solid #ffd061;border-radius:1rem;text-align:center;
+  background:radial-gradient(ellipse at 50% 40%,#6652b7 0%,#342566 52%,#161c47 95%);
+  color:#fff9e5;box-shadow:0 .26rem 0 #ba8040;margin-top:.65rem}
+.average-victory__ribbon{z-index:1;margin:0;color:#ffe36b;font:1000 clamp(1.6rem,8vw,2.65rem)/1 system-ui,sans-serif;
+  letter-spacing:.045em;text-shadow:0 2px 0 #a34d1d,0 4px 0 #191336;animation:average-ribbon .45s ease-out both}
+.average-victory__burst{position:relative;display:grid;place-items:center;width:100%;height:clamp(6.2rem,32vw,8rem)}
+.average-victory__burst::before{content:"";position:absolute;inset:1px 8%;border-radius:50%;
+  background:repeating-conic-gradient(from 12deg,#ffdf7b26 0deg 9deg,transparent 9deg 31deg)}
+.average-victory__mascot{position:relative;width:auto;height:100%;max-width:62%;object-fit:contain;
+  animation:average-spring .75s cubic-bezier(.18,.8,.3,1.1) both}
+.average-victory__confetti{position:absolute;top:54%;left:50%;pointer-events:none}
+.average-victory__confetti i{position:absolute;display:block;width:7px;height:12px;border-radius:2px;background:var(--paper);
+  animation:average-confetti .95s ease-out both}
+.average-victory__formula{z-index:1;width:100%;margin:0;background:#fff5ce;color:#32223a;padding:.3rem .4rem}
+@keyframes average-ribbon{0%{transform:scale(.55);opacity:.45}65%{transform:scale(1.11)}100%{transform:none;opacity:1}}
+@keyframes average-spring{0%{transform:translateY(2rem) scale(.65,.55)}45%{transform:translateY(-.6rem) scale(1.05,1.13)}72%{transform:translateY(.25rem) scale(1.04,.93)}100%{transform:none}}
+@keyframes average-confetti{0%{transform:scale(.45);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--turn));opacity:.8}}
+@media(prefers-reduced-motion:reduce){
+  .average-victory__ribbon,.average-victory__mascot,.average-victory__confetti i{animation:none}
+  .average-victory__confetti i{transform:translate(var(--dx),var(--dy)) rotate(var(--turn))}
+}
