@@ -58,7 +58,7 @@ export function makeApp(root, lessons) {
       const lesson = routes.get(id);
       if (id === 'history') {
         root.append(link('← ステージへ', '#', 'back'));
-        historyView(root, lessons, {element,titleBlock});
+        historyView(root, lessons, {element,titleBlock,link});
       } else if (!lesson) {
         const lobby=titleBlock('MATH LAB / さんすうラボ 1ねん', 'さんすうの ステージをえらぼう！', 'みほんで うごかして、もんだいに チャレンジ！');
         lobby.classList.add('lobby');

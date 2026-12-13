@@ -32,7 +32,7 @@ export function practiceRun(id,total,start) {
       const {element:e,action,link}=ui;
       const complete=attempts===total;
       const h=e('h2','',attempts+'もん クリア！'); h.tabIndex=-1;
-      panel.replaceChildren(h,e('p','','こんかい といた '+attempts+'もんのうち、はじめの こたえで せいかいしたのは '+first+'もん。'));
+      panel.replaceChildren(h);
       if(complete)panel.append(e('p','',saved?'この がめんを また ひらくと、きろくが のこってるよ。':'きろくを のこせなかったよ。'));
       panel.append(link('できた きろくを みる','#history','btn'),
         action('1もんめから とく',again,'btn'));

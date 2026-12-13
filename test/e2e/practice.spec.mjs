@@ -74,6 +74,7 @@ for(const [id,answers] of Object.entries(keys)){
       });
     }
     await expect(named(p,'heading','25もん クリア！')).toBeVisible();
+    await expect(p.locator('main')).not.toContainText(/はじめの こたえ|はじめから せいかい/);
     await link(p,'できた きろくを みる').tap();
     await expect(p.locator('.history-entry')).toHaveCount(1);
   });
@@ -131,4 +132,30 @@ test('幅320：ヒントから10の作り方を見られ、入力エラーや正
   await btn(p,'うごかして みる').tap();
   await expect(p.getByRole('status')).toContainText('10まで もどる');
   await expect(split(p).locator('.ten-tree b')).toHaveText(['5','3','2']);
+});
+
+test('メダル棚：旧形式の記録を維持し、同じ単元はメダル1つ・記録はすべて表示',async({page:p})=>{
+  await p.setViewportSize({width:320,height:667});
+  await p.goto('#history');
+  await expect(p.getByText('メダル 0 / 6',{exact:true})).toBeVisible();
+  await expect(p.getByText('まだ れんしゅうの きろくは ないよ。',{exact:true})).toBeVisible();
+  const old=[
+    {id:'shapes',total:25,firstTry:7,at:'2024-01-04T10:15:00Z'},
+    {id:'clock',total:25,firstTry:11,at:'2024-01-03T10:15:00Z'},
+    {id:'addition',total:25,firstTry:4,at:'2024-01-02T10:15:00Z'},
+    {id:'addition',total:25,firstTry:6,at:'2024-01-01T10:15:00Z'},
+  ];
+  await p.evaluate(rows=>localStorage.setItem('my-math-lab-grade1.practice.v1',JSON.stringify(rows)),old);
+  await p.reload();
+  await expect(p.getByText('メダル 3 / 6',{exact:true})).toBeVisible();
+  const medals=p.locator('.medal-card.is-earned h3');
+  await expect(medals).toHaveText(['たしざん','とけい','かたち']);
+  await expect(p.locator('.medal-card:not(.is-earned)')).toHaveCount(3);
+  await expect(p.locator('.history-entry strong')).toHaveText(['かたち','とけい','たしざん','たしざん']);
+  await expect(p.locator('.history-entry time').first()).toHaveAttribute('datetime',old[0].at);
+  await expect(p.locator('main')).not.toContainText(/せいかい|7問|11問|4問|6問/);
+  await expect(p.locator('.medal-hero img')).toBeVisible();
+  await expect.poll(()=>p.locator('.medal-hero img').evaluate(i=>i.naturalWidth)).toBeGreaterThan(0);
+  expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  expect(await p.evaluate(()=>JSON.parse(localStorage.getItem('my-math-lab-grade1.practice.v1')))).toEqual(old);
 });
