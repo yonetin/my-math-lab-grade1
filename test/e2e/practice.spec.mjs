@@ -23,6 +23,18 @@ async function answer(p,value,correct=true){
     }
   }
 }
+// Hand-checked parts for each problem whose calculation makes or crosses 10.
+const tens={
+  addition:{
+    8:[7,7,0],9:[4,4,0],10:[3,3,0],11:[3,2,1],12:[3,1,2],13:[6,3,3],
+    14:[6,2,4],15:[6,1,5],16:[8,3,5],17:[8,2,6],18:[8,1,7],19:[9,1,8],20:[9,2,7],
+  },
+  subtraction:{
+    11:[2,1,1],12:[3,2,1],13:[5,3,2],14:[6,4,2],15:[7,5,2],
+    16:[8,6,2],17:[9,7,2],18:[9,8,1],19:[8,4,4],20:[9,3,6],
+  },
+};
+const split=p=>p.locator('.ten-split');
 for(const [id,answers] of Object.entries(keys)){
   test(id+'：見本を操作し、全25問で誤答→ヒント→正解→次へ',async({page:p})=>{
     test.setTimeout(150_000);
@@ -39,7 +51,14 @@ for(const [id,answers] of Object.entries(keys)){
         const next=btn(p,index===24?'けっかを みる →':'つぎの もんだいへ →');
         await expect(perfect(p)).toHaveCount(0);
         await expect(next).toHaveCount(0);
+        await expect(split(p)).toBeHidden();
         await answer(p,key,false);
+        const parts=tens[id]?.[index+1];
+        if(parts){
+          await expect(split(p)).toBeVisible();
+          await expect(split(p).locator('.ten-tree b')).toHaveText(parts.map(String));
+          await expect(p.getByRole('status')).toContainText(id==='addition'?'10まで あと':'10まで もどる');
+        }else await expect(split(p)).toBeHidden();
         await expect(p.getByRole('status')).not.toBeEmpty();
         await expect(p.getByRole('status')).not.toContainText('せいかい');
         await visibleQuestion(p,index+1);
@@ -47,6 +66,7 @@ for(const [id,answers] of Object.entries(keys)){
         await expect(perfect(p)).toHaveCount(0);
         await answer(p,key);
         await expect(p.getByRole('status')).toContainText('せいかい！');
+        await expect(split(p)).toBeHidden();
         await expect(perfect(p)).toHaveCount(1);
         await expect(perfect(p).getByText('PERFECT!',{exact:true})).toBeVisible();
         await next.tap();
@@ -95,4 +115,20 @@ test('効果音は初期オフ、オン設定はリロード後も残り、実�
   expect(peaks[0]).toBeGreaterThan(.02);
   expect(peaks[1]).toBeGreaterThan(.02);
   expect(peaks[2]).toBe(0);
+});
+
+test('幅320：ヒントから10の作り方を見られ、入力エラーや正解で図が消える',async({page:p})=>{
+  await p.setViewportSize({width:320,height:667});
+  await p.goto('#addition/practice/11');
+  await visibleQuestion(p,11);
+  await btn(p,'ヒント').tap();
+  await expect(p.getByRole('status')).toHaveText('8から 10まで あと2。3を 2と1に わけよう。8に 2を たして 10。のこりの 1を たすと？');
+  await expect(split(p).locator('.ten-tree b')).toHaveText(['3','2','1']);
+  expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await btn(p,'たしかめる').tap();
+  await expect(split(p)).toBeHidden();
+  await p.goto('#subtraction/learn');
+  await btn(p,'うごかして みる').tap();
+  await expect(p.getByRole('status')).toContainText('10まで もどる');
+  await expect(split(p).locator('.ten-tree b')).toHaveText(['5','3','2']);
 });

@@ -116,3 +116,14 @@ body{background:linear-gradient(180deg,#dfe6ff 0,#f1f3ff 13rem,#f7f8ff 27rem);co
 .offset-lines .length-row:first-child{transform:translateX(13%)}
 .top .brand{white-space:nowrap}
 @media(max-width:370px){.top .brand{font-size:.89rem}.top .brand span{font-size:1.15rem}.top-actions{gap:.27rem}.top-actions a,.top-actions .sound-toggle{padding-inline:.32rem;font-size:.72rem}}
+
+/* Number bonds for reaching 10; hide the diagram until the hint is needed. */
+.ten-split{max-width:21rem;margin:.5rem auto;padding:.65rem;border:2px solid #a9b9f4;border-radius:1rem;background:#f1f4ff;color:#242c53}
+.ten-split[hidden]{display:none}
+.ten-tree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.9rem;text-align:center}
+.ten-tree b{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:2px solid #526aa9;background:#fff;font-size:1.05rem}
+.ten-tree .ten-whole{grid-column:1/-1;justify-self:center;background:#cedbff}
+.ten-branch{position:relative;display:grid;justify-items:center;gap:.25rem;font-size:.85rem;font-weight:800}
+.ten-branch::before{content:'';position:absolute;width:clamp(2rem,14vw,2.9rem);height:2px;background:#526aa9;top:-.45rem;left:50%;transform:rotate(-15deg);transform-origin:left}
+.ten-branch:last-child::before{left:auto;right:50%;transform:rotate(15deg);transform-origin:right}
+.ten-branch:first-of-type b{background:#ffe7a8;border-color:#997034}
