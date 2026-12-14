@@ -35,6 +35,22 @@ const tens={
   },
 };
 const split=p=>p.locator('.ten-split');
+const demoCue={
+  numbers:'10こを ひとまとめ',
+  addition:'8から 10まで あと2',
+  subtraction:'まず 2こ とると 10',
+  clock:'まだ 4じじゃない',
+  shapes:'せんを ゆびで なぞろう',
+  length:'ひだりの はしを おなじ ところ',
+};
+const practiceCue={
+  numbers:[11,'「10」の しるし 1つで おはじき 10こ'],
+  addition:[11,'たす 3を、2と 1に わけよう'],
+  subtraction:[13,'ひく 5を、3と 2に わけよう'],
+  clock:[11,'さっき とおった すうじが「じ」'],
+  shapes:[9,'くいっと まがる ところが「かど」'],
+  length:[5,'はしが ぴったりなら おなじ'],
+};
 for(const [id,answers] of Object.entries(keys)){
   test(id+'：見本を操作し、全25問で誤答→ヒント→正解→次へ',async({page:p})=>{
     test.setTimeout(150_000);
@@ -43,6 +59,7 @@ for(const [id,answers] of Object.entries(keys)){
     const first=await status.innerText();
     await btn(p,'うごかして みる').tap();
     await expect(status).not.toHaveText(first);
+    await expect(status).toContainText(demoCue[id]);
     await btn(p,'つぎを みる').tap();
     await link(p,'れんしゅうに いく →').tap();
     for(const [index,key] of answers.entries()){
@@ -60,6 +77,7 @@ for(const [id,answers] of Object.entries(keys)){
           await expect(p.getByRole('status')).toContainText(id==='addition'?'10まで あと':'10まで もどる');
         }else await expect(split(p)).toBeHidden();
         await expect(p.getByRole('status')).not.toBeEmpty();
+        if(index+1===practiceCue[id][0])await expect(p.getByRole('status')).toContainText(practiceCue[id][1]);
         await expect(p.getByRole('status')).not.toContainText('せいかい');
         await visibleQuestion(p,index+1);
         await expect(next).toHaveCount(0);
@@ -123,15 +141,15 @@ test('幅320：ヒントから10の作り方を見られ、入力エラーや正
   await p.goto('#addition/practice/11');
   await visibleQuestion(p,11);
   await btn(p,'ヒント').tap();
-  await expect(p.getByRole('status')).toHaveText('8から 10まで あと2。3を 2と1に わけよう。8に 2を たして 10。のこりの 1を たすと？');
+  await expect(p.getByRole('status')).toHaveText('8から 10まで あと2。たす 3を、2と 1に わけよう。8に 2を たして 10。のこりの 1を たすと？');
   await expect(split(p).locator('.ten-tree b')).toHaveText(['3','2','1']);
   expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   await btn(p,'たしかめる').tap();
   await expect(split(p)).toBeHidden();
   await p.goto('#subtraction/learn');
   await btn(p,'うごかして みる').tap();
-  await expect(p.getByRole('status')).toContainText('10まで もどる');
-  await expect(split(p).locator('.ten-tree b')).toHaveText(['5','3','2']);
+  await expect(p.getByRole('status')).toContainText('まず 2こ とると 10');
+  await expect(split(p).locator('.ten-tree b')).toHaveText(['5','2','3']);
 });
 
 test('メダル棚：旧形式の記録を維持し、同じ単元はメダル1つ・記録はすべて表示',async({page:p})=>{
@@ -158,4 +176,37 @@ test('メダル棚：旧形式の記録を維持し、同じ単元はメダル1�
   await expect.poll(()=>p.locator('.medal-hero img').evaluate(i=>i.naturalWidth)).toBeGreaterThan(0);
   expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   expect(await p.evaluate(()=>JSON.parse(localStorage.getItem('my-math-lab-grade1.practice.v1')))).toEqual(old);
+});
+
+test('数字キーで誤答の訂正と2桁入力、次問の値をリセットできる',async({page:p})=>{
+  await p.setViewportSize({width:320,height:667});
+  await p.goto('#addition/practice/11');
+  const group=named(p,'group','すうじキー');
+  const key=k=>group.getByRole('button',{name:k,exact:true});
+  const input=named(p,'textbox','こたえ');
+  await expect(input).toHaveAttribute('inputmode','none');
+  await expect(key('小数点')).toHaveCount(0);
+  const one=await key('1').boundingBox(), seven=await key('7').boundingBox(), erase=await key('1文字けす').boundingBox();
+  expect(one.height).toBeGreaterThanOrEqual(44);
+  expect(one.width).toBeGreaterThanOrEqual(44);
+  expect(erase.y).toBeCloseTo(one.y,0);
+  expect(seven.x).toBeCloseTo(one.x,0);
+  expect((await group.boundingBox()).height).toBeLessThan(150);
+  expect((await btn(p,'ヒント').boundingBox()).y).toBeGreaterThan((await btn(p,'たしかめる').boundingBox()).y);
+  await key('1').tap();await key('2').tap();
+  await expect(input).toHaveValue('12');
+  await btn(p,'たしかめる').tap();
+  await visibleQuestion(p,11);
+  await expect(group).toBeVisible();
+  await key('1文字けす').tap();await key('1').tap();
+  await expect(input).toHaveValue('11');
+  await btn(p,'たしかめる').tap();
+  await expect(group).toBeHidden();
+  await btn(p,'つぎの もんだいへ →').tap();
+  await visibleQuestion(p,12);
+  await expect(input).toHaveValue('');
+  await expect(group).toBeVisible();
+  expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await p.goto('#clock/practice/1');
+  await expect(group).toHaveCount(0);
 });

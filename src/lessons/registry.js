@@ -1,3 +1,4 @@
+import { answerPad } from '../app/answer-pad.js';
 import { showPractice, readWhole } from '../app/practice.js';
 import { numberRows,addRows,subtractRows,clockRows,shapeRows,lengthRows } from './data.js';
 
@@ -24,15 +25,16 @@ function dots(host,e,groups){
   }
 }
 const fixed=(answer,prompt,hint,draw,choices,explanation)=>({answer:String(answer),prompt,hint,draw,choices,explanation});
+function placeValue(host,e,groups,ones){
+  const ten=e('div','ten-groups');
+  for(let i=0;i<groups;i++)ten.append(e('span','ten-chip','10'));
+  host.append(ten);dots(host,e,[[ones,'']]);
+}
 const number=( [kind,a,b] )=>{
-  if(kind==='count')return fixed(a,'おはじきは なんこ？','ひとつずつ、ゆびで さして かぞえよう。',(h,e)=>dots(h,e,[[a,'']]),null,a+'こ');
-  if(kind==='blocks')return fixed(a*10+b,'ぜんぶで いくつ？','10の まとまりを さきに かぞえよう。',(h,e)=>{
-    const ten=e('div','ten-groups');
-    for(let i=0;i<a;i++)ten.append(e('span','ten-chip','10'));
-    h.append(ten);dots(h,e,[[b,'']]);
-  },null,'10が '+a+'こ、ばらが '+b+'こ');
+  if(kind==='count')return fixed(a,'おはじきは なんこ？','ひだりから じゅんに、ゆびで さそう。おなじ おはじきは 2かい かぞえないよ。',(h,e)=>dots(h,e,[[a,'']]),null,a+'こ');
+  if(kind==='blocks')return fixed(a*10+b,'ぜんぶで いくつ？','「10」の しるし 1つで おはじき 10こ。10、20、30…と かぞえて、ばらを たそう。',(h,e)=>placeValue(h,e,a,b),null,'10が '+a+'こ、ばらが '+b+'こ');
   const before=kind==='before';
-  return fixed(a+(before?-1:1),a+'の '+(before?'ひとつ まえ':'ひとつ あと')+'は？','ひとつずつ '+(before?'もどって':'すすんで')+' かぞえよう。',null,null,before?(a-1)+' → '+a:a+' → '+(a+1));
+  return fixed(a+(before?-1:1),a+'の '+(before?'ひとつ まえ':'ひとつ あと')+'は？',(before?'この かずの すぐ まえで とまるよ。':'この かずは かぞえず、つぎの かずを 1つ いうよ。'),null,null,before?(a-1)+' → '+a:a+' → '+(a+1));
 };
 function tenHint(plus,a,b){
   const toTen=plus?10-a:a-10;
@@ -40,14 +42,14 @@ function tenHint(plus,a,b){
   if(splits){
     const rest=b-toTen;
     const start=plus?a+'から 10まで あと'+toTen+'。':a+'から 10まで もどるには '+toTen+'を ひくよ。';
-    const split=b+'を '+toTen+'と'+rest+'に わけよう。';
+    const split=(plus?'たす ':'ひく ')+b+'を、'+toTen+'と '+rest+'に わけよう。';
     const step=plus?a+'に '+toTen+'を たして 10。':a+'から '+toTen+'を ひいて 10。';
     const end=rest?'のこりの '+rest+'を '+(plus?'たす':'ひく')+'と？':'もう たす かずは のこって いるかな？';
     return {hint:start+split+step+end,parts:[b,toTen,rest],plus};
   }
   if(a===10)return {hint:plus?'10の まとまりに '+b+'を たそう。':'10から '+b+'を ひこう。10を つくる ペアを おもいだしてね。'};
   if(!plus&&a>10&&b>=10)return {hint:'まず '+a+'から 10を ひこう。つぎに '+b+'の のこりを ひくと？'};
-  if(a>10)return {hint:'10の まとまりは そのまま。'+(a-10)+'と '+b+'を '+(plus?'あわせる':'ひく')+'と？'};
+  if(a>10)return {hint:'10は そのまま。'+(plus?(a-10)+'に '+b+'を たそう。':(a-10)+'から '+b+'を ひこう。')+' さいごに 10を あわせてね。'};
   return {hint:plus?'10より すくないね。'+a+'から '+b+'つ かぞえたそう。':a+'から '+b+'つ もどって かぞえよう。'};
 }
 function tenDiagram(host,e,{parts:[whole,first,rest],plus}){
@@ -80,9 +82,9 @@ function clockFace(host,hour,minute){
 }
 const time=(h,m)=>h+'じ'+(m?' はん':'');
 const clock=([h,m,kind],i)=>{
-  if(kind==='minute')return fixed('30ふん','ながい はりは なんぷん？','ながい はりが 6なら 30ぷん。',host=>clockFace(host,h,m),['0ふん','15ふん','30ふん'],'30ぷんは「はん」');
+  if(kind==='minute')return fixed('30ふん','ながい はりは なんぷん？','12から 6まで、すうじと すうじの あいだが 6つ。5ふんずつ かぞえると？',host=>clockFace(host,h,m),['0ふん','15ふん','30ふん'],'30ぷんは「はん」');
   const a=time(h,m), opts=[time(h,m?0:30),time(h%12+1,m)];opts.splice(i%3,0,a);
-  return fixed(a,'いまは なんじ？','みじかい はりは「じ」。ながい はりが 6なら「はん」。',host=>clockFace(host,h,m),opts,a);
+  return fixed(a,'いまは なんじ？',m?'ながい はりが 6なら「はん」。みじかい はりが 2つの すうじの あいだなら、すすむ とちゅう。さっき とおった すうじが「じ」だよ。':'ながい はりが 12なら「はん」は つけないよ。みじかい はりが さす すうじを よもう。',host=>clockFace(host,h,m),opts,a);
 };
 function shapeFace(host,key,turn){
   const s=drawing(host,'grade-shape','もんだいの かたち');
@@ -104,14 +106,14 @@ function shapeFace(host,key,turn){
 }
 const shape=([key,turn,kind],i)=>{
   const draw=h=>shapeFace(h,key,turn);
-  if(kind==='corners')return fixed(({tri:3,circle:0,square:4,rect:4})[key],'かどは いくつ？','とがっている ところを ひとつずつ かぞえよう。',draw,null);
+  if(kind==='corners')return fixed(({tri:3,circle:0,square:4,rect:4})[key],'かどは いくつ？','せんを ゆびで なぞろう。くいっと まがる ところが「かど」。はじめの かどを 2かい かぞえないでね。',draw,null);
   if(kind==='roll')return fixed(key==='ball'?'ころがる':'ころがりにくい','そっと おしたら どうなる？','まるい ところか、たいらな ところか、見てみよう。',draw,['ころがる','ころがりにくい']);
   const keys=flat.includes(key)?flat:solid, opts=keys.slice(i%4).concat(keys.slice(0,i%4)).map(k=>shapes[k]);
-  return fixed(shapes[key],'なんの かたち？','かどや、まるい ところを 見てみよう。',draw,opts,shapes[key]);
+  return fixed(shapes[key],'なんの かたち？',flat.includes(key)?'むきではなく、かどの かずを みよう。かどが 4つなら、まわりの せんの ながさも くらべよう。':'まるい ところと たいらな ところを さがそう。はこなら、ながい ところが あるかも みよう。',draw,opts,shapes[key]);
 };
 const length=([a,b,kind])=>{
  const short=kind==='short', answer=a===b?SAME:(short?a<b:a>b)?A:B;
- return fixed(answer,(short?'みじかい':'ながい')+'のは どれ？','ひだりの はしを そろえて、みぎの はしを くらべよう。',(host,e)=>{
+ return fixed(answer,(short?'みじかい':'ながい')+'のは どれ？','ひだりの はしを そろえよう。'+(short?'みぎの はしが ひだりに あるほうは？':'みぎの はしが みぎに あるほうは？')+' はしが ぴったりなら おなじだよ。',(host,e)=>{
    for(const [n,name,klass] of [[a,A,'is-red'],[b,B,'is-blue']]){
      const row=e('div','length-row');
      row.append(e('span','',name));
@@ -148,9 +150,10 @@ function task(host,p,ui,hooks){
     const form=e('form','quiz'), label=e('label','field','こたえ'),input=e('input');
     input.type='text';input.inputMode='numeric';input.autocomplete='off';input.maxLength=3;label.append(input);
     const b=e('button','btn primary','たしかめる'); b.type='submit';keys.push(b);
-    form.append(label,b);host.append(form);
+    const pad=answerPad(e,[[input,'こたえ']],{label:'すうじキー'});
+    form.append(label,pad,b);host.append(form);
     form.addEventListener('submit',ev=>{ev.preventDefault();const n=readWhole(input.value);
-      if(n===null){msg.textContent='すうじを いれてね。';if(diagram)diagram.hidden=true;return;}check(n);if(solved)input.readOnly=true;});
+      if(n===null){msg.textContent='すうじを いれてね。';if(diagram)diagram.hidden=true;return;}check(n);if(solved){input.readOnly=true;pad.hidden=true;}});
   }
   host.append(hintButton,msg,hintArea);
 }
@@ -173,12 +176,11 @@ const lesson=(id,icon,title,description,goal,example,rows,make)=>({
    root.append(titleBlock('いっしょに とく',title+'の みほん',goal),card);
  }
 });
-const demoDots=(stages)=>(h,e,phase)=>dots(h,e,stages[phase]);
 export const lessons=Object.freeze([
- lesson('numbers','●','かずと すうじ','かぞえたり、10の まとまりを みつけたり。','ひとつずつ かぞえよう。',['おはじきが 3こ。','2こ ふえると？','ぜんぶで 5こ！',demoDots([[[3,'']],[[3,''],[2,'is-blue']],[[5,'']]])],numberRows,number),
- lesson('addition','＋','たしざん','あわせると いくつ？ 10も つくろう。','ふたつの まとまりを あわせよう。',['あかが 8こ、あおが 5こ。','あおから 2こ うつして、10を つくる。','10と 3で 13！',(h,e,k)=>{if(k===1)tenDiagram(h,e,tenHint(true,8,5));else dots(h,e,k===0?[[8,'is-red'],[5,'is-blue']]:[[10,'is-red'],[3,'is-blue']]);}],addRows,calc('+')),
- lesson('subtraction','−','ひきざん','とると いくつ のこる？','とった ぶんを ぬいて かぞえよう。',['13 − 5。まず 10まで もどって みよう。','10まで もどるには、13から 3を ひくよ。5を 3と2に わけよう。','10から のこりの 2を ひいて、8！',(h,e,k)=>{if(k===1)tenDiagram(h,e,tenHint(false,13,5));else dots(h,e,k===0?[[10,'is-red'],[3,'is-blue']]:[[8,'is-red'],[2,'is-out']]);}],subtractRows,calc('−')),
- lesson('clock','◷','とけい','はりを みて、なんじか よもう。','ながい はりと みじかい はりを 見くらべよう。',['いまは 3じ。','ながい はりが 6まで すすんだよ。','ながい はりが 12にもどって、4じ！',(h,e,k)=>clockFace(h,k===2?4:3,k===1?30:0)],clockRows,clock),
- lesson('shapes','△','かたち','まる、さんかく、はこの かたちを みつけよう。','かたちを まわして、かどを 見よう。',['ましかくを よく 見てね。','まわしても、かどは へるかな？','かどは 4つの まま！',(h,e,k)=>shapeFace(h,'square',k>0)],shapeRows,shape),
- lesson('length','↔','ながさくらべ','はしを そろえて、ながさを くらべよう。','くらべる ときは、はしを そろえよう。',['あかと あおを くらべよう。','ひだりの はしを そろえたよ。','あおの ほうが ながい！',(h,e,k)=>{const t=e('div',k===0?'offset-lines':'');length([4,7]).draw(t,e);h.append(t);}],lengthRows,length)
+ lesson('numbers','●','かずと すうじ','かぞえたり、10の まとまりを みつけたり。','ひとつずつ かぞえよう。',['おはじきが 10こ と、ばらが 3こ。','10こを ひとまとめにして「10」と かくよ。','10が 1つと、ばらが 3こ。ぜんぶで 13こ！',(h,e,k)=>k===0?dots(h,e,[[10,'is-red'],[3,'is-blue']]):placeValue(h,e,1,3)],numberRows,number),
+ lesson('addition','＋','たしざん','あわせると いくつ？ 10も つくろう。','ふたつの まとまりを あわせよう。',['あかが 8こ、あおが 5こ。','8から 10まで あと2。あおの 5こから 2こだけ うつすよ。','10になったね。あおに のこった 3こを たすと、13！',(h,e,k)=>{if(k===1)tenDiagram(h,e,tenHint(true,8,5));else dots(h,e,k===0?[[8,'is-red'],[5,'is-blue']]:[[10,'is-red'],[3,'is-blue']]);}],addRows,calc('+')),
+ lesson('subtraction','−','ひきざん','とると いくつ のこる？','とった ぶんを ぬいて かぞえよう。',['12こから 5こ とるよ。10とは いくつ はなれて いるかな？','まず 2こ とると 10。5この うち 2こを とったから、あと 3こ とるよ。','10から あと 3こ とると、7こ！',(h,e,k)=>{if(k===1)tenDiagram(h,e,tenHint(false,12,5));else dots(h,e,k===0?[[10,'is-red'],[2,'is-blue']]:[[7,'is-red'],[3,'is-out']]);}],subtractRows,calc('−')),
+ lesson('clock','◷','とけい','はりを みて、なんじか よもう。','ながい はりと みじかい はりを 見くらべよう。',['ながい はりは 12、みじかい はりは 3。いまは 3じ。','ながい はりが 6。みじかい はりは 3と4の あいだ。まだ 4じじゃないから、3じ はん！','みじかい はりが 4に ついたね。ながい はりは 12。いまは 4じ！',(h,e,k)=>clockFace(h,k===2?4:3,k===1?30:0)],clockRows,clock),
+ lesson('shapes','△','かたち','まる、さんかく、はこの かたちを みつけよう。','かたちを まわして、かどを 見よう。',['ましかくを よく 見てね。','まわしたよ。いちばん うえの かどから、せんを ゆびで なぞろう。','かどは 4つ。せんの ながさも そのまま。むきが かわっても ましかくだよ！',(h,e,k)=>shapeFace(h,'square',k>0)],shapeRows,shape),
+ lesson('length','↔','ながさくらべ','はしを そろえて、ながさを くらべよう。','くらべる ときは、はしを そろえよう。',['あかと あおを くらべよう。','ひだりの はしを おなじ ところに そろえたよ。','みぎの はしを みよう。あおの ほうが とおくまで あるから、あおが ながい！',(h,e,k)=>{const t=e('div',k===0?'offset-lines':'');length([4,7]).draw(t,e);h.append(t);}],lengthRows,length)
 ]);

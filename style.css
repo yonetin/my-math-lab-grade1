@@ -36,3 +36,14 @@ h1,h2,p{margin-block:0 .6rem}h1{font-size:clamp(1.85rem,5vw,3.15rem);line-height
 .practice-progress{flex:1;min-width:2.5rem;max-width:10rem;height:.55rem;accent-color:var(--teal)}.difficulty{font-size:.76rem;background:var(--mint);border-radius:.55rem;padding:.08rem .4rem;white-space:nowrap}
 
 .tsurukame-victory{margin-bottom:.65rem}
+
+/* An embedded answer keypad: same layout in both grades. */
+.answer-pad{margin:.5rem 0 .75rem;max-width:21rem}
+.answer-pad[hidden]{display:none}
+.answer-pad-target{margin:.15rem 0 .35rem;font-weight:750}
+.answer-pad-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.32rem}
+.answer-pad-row-start{grid-column:1}
+.answer-pad-key{min-height:44px;padding:.15rem;border:1px solid #7592b4;border-radius:.55rem;background:#f5f9ff;color:#142345;font:inherit;font-size:1.15rem;font-weight:800;cursor:pointer;touch-action:manipulation}
+.answer-pad-key.answer-pad-action{background:#e3edf8}
+.answer-pad-key:active,.answer-pad-key.answer-pad-action:active{background:#c9e4ff}
+.answer-pad-key:focus-visible,.field input.answer-pad-active{outline:2px solid #345da2;outline-offset:2px}
